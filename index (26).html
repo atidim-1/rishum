@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כנס 2026 — Check-In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=Heebo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#04060f;--bg2:#080c1a;
+  --surface:rgba(255,255,255,.04);
+  --border:rgba(0,229,255,.15);--border2:rgba(0,229,255,.35);
+  --cyan:#00e5ff;--cyan-g:rgba(0,229,255,.22);
+  --purple:#7b2fff;--green:#00ff88;--green-g:rgba(0,255,136,.2);
+  --red:#ff3366;--red-g:rgba(255,51,102,.2);
+  --amber:#ffaa00;--amber-g:rgba(255,170,0,.18);
+  --text:#e2e8f0;--muted:rgba(255,255,255,.42);
+  --ff-d:'Orbitron',monospace;--ff-m:'IBM Plex Mono',monospace;--ff-b:'Heebo',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-b);overflow-x:hidden;direction:rtl}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 60% 40% at 20% 0%,rgba(0,229,255,.055) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 100%,rgba(123,47,255,.055) 0%,transparent 60%)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,229,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.025) 1px,transparent 1px);
+  background-size:44px 44px}
+#root{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+#top-bar{padding:14px 20px 8px;display:flex;justify-content:space-between;align-items:center;max-width:960px;margin:0 auto;width:100%}
+.logo{font-family:var(--ff-d);font-size:13px;font-weight:700;color:var(--cyan);letter-spacing:.15em;text-shadow:0 0 14px var(--cyan-g)}
+.live-pill{display:flex;align-items:center;gap:6px;font-family:var(--ff-m);font-size:11px;color:var(--green)}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);animation:pulse 1.6s infinite}
+#app{flex:1;padding:8px 20px 96px;max-width:960px;margin:0 auto;width:100%}
+#navbar{position:fixed;bottom:0;left:0;right:0;background:rgba(4,6,15,.92);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);padding:8px 0 12px;display:flex;justify-content:space-around;z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 22px;
+  border-radius:12px;cursor:pointer;color:var(--muted);transition:all .2s;font-size:11px;
+  letter-spacing:.04em;background:none;border:none;font-family:var(--ff-b)}
+.nav-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:var(--cyan);background:var(--cyan-g)}
+.nav-item:hover{color:var(--cyan)}
+.ph{margin-bottom:24px}
+.pt{font-family:var(--ff-d);font-size:clamp(17px,5vw,26px);font-weight:900;color:var(--cyan);letter-spacing:.1em;text-shadow:0 0 20px var(--cyan-g)}
+.ps{font-family:var(--ff-m);font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.07em}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.sl{font-size:12px;color:var(--muted);margin-bottom:14px;letter-spacing:.05em}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:14px}
+.stat-card{border:1px solid var(--border);border-radius:16px;padding:18px 14px;text-align:center}
+.stat-card.cyan{border-color:rgba(0,229,255,.4);background:rgba(0,229,255,.07)}
+.stat-card.green{border-color:rgba(0,255,136,.4);background:rgba(0,255,136,.07)}
+.stat-card.purple{border-color:rgba(123,47,255,.4);background:rgba(123,47,255,.07)}
+.stat-card.red{border-color:rgba(255,51,102,.4);background:rgba(255,51,102,.07)}
+.sn{font-family:var(--ff-d);font-size:36px;font-weight:900;line-height:1;color:var(--cyan)}
+.stat-card.green .sn{color:var(--green)}.stat-card.purple .sn{color:var(--purple)}.stat-card.red .sn{color:var(--red)}
+.sl2{font-size:12px;color:var(--muted);margin-top:6px}
+.ph2{display:flex;justify-content:space-between;font-family:var(--ff-m);font-size:12px;color:var(--muted);margin-bottom:9px}
+.ct{color:var(--cyan)}
+.pt2{height:8px;background:rgba(255,255,255,.06);border-radius:100px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:100px;
+  transition:width .9s cubic-bezier(.4,0,.2,1);box-shadow:0 0 14px var(--cyan-g)}
+.ai{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ai:last-child{border-bottom:none}
+.av{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--purple),var(--cyan));
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.ain{flex:1;min-width:0}
+.an{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at{font-family:var(--ff-m);font-size:12px;color:var(--cyan);flex-shrink:0}
+.empty{text-align:center;padding:32px 20px;color:var(--muted);font-size:14px}
+.ei{font-size:36px;margin-bottom:10px;opacity:.35}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;
+  font-family:var(--ff-b);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-p{background:var(--cyan);color:#000}.btn-p:hover{background:#33ecff;box-shadow:0 0 22px var(--cyan-g)}
+.btn-s{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-s:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-d{background:rgba(255,51,102,.1);color:var(--red);border:1px solid rgba(255,51,102,.3)}
+.btn-d:hover{background:rgba(255,51,102,.2)}
+.br{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+#qr-reader{background:var(--bg2)!important;border:none!important}
+#qr-reader video{border-radius:12px}
+#qr-reader__scan_region{border:none!important}
+#qr-reader__dashboard{background:var(--bg2)!important;padding:12px!important}
+#qr-reader__dashboard button{background:var(--cyan)!important;color:#000!important;border:none!important;border-radius:8px!important;padding:8px 16px!important;font-family:var(--ff-b)!important;cursor:pointer!important;font-weight:600!important}
+#qr-reader__status_span{color:var(--muted)!important;font-size:12px!important}
+#qr-reader__camera_selection{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:8px!important;padding:6px 10px!important;font-family:var(--ff-b)!important}
+.sw{border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.toast{border-radius:16px;padding:18px;margin-bottom:14px;display:flex;align-items:center;gap:14px;animation:ti .3s ease}
+.toast.ok{background:rgba(0,255,136,.09);border:1px solid rgba(0,255,136,.4)}
+.toast.dup{background:rgba(255,170,0,.09);border:1px solid rgba(255,170,0,.4)}
+.toast.err{background:rgba(255,51,102,.09);border:1px solid rgba(255,51,102,.4)}
+.ti{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.toast.ok .ti{background:var(--green-g);color:var(--green)}.toast.dup .ti{background:var(--amber-g);color:var(--amber)}.toast.err .ti{background:var(--red-g);color:var(--red)}
+.tn{font-weight:700;font-size:15px}.td{font-size:12px;color:var(--muted);margin-top:2px}
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;letter-spacing:.05em}
+.fi{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:var(--ff-b);font-size:14px;outline:none;transition:border-color .2s;direction:rtl}
+.fi:focus{border-color:var(--cyan)}.fi::placeholder{color:rgba(255,255,255,.2)}
+.sb{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:var(--ff-b);font-size:14px;margin-bottom:14px;outline:none;transition:border-color .2s;direction:rtl}
+.sb:focus{border-color:var(--cyan)}.sb::placeholder{color:var(--muted)}
+.mr{display:flex;gap:10px}.mr .fi{flex:1}
+.fr{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.fb{padding:6px 14px;border-radius:100px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .2s;font-family:var(--ff-b)}
+.fb.active{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-g)}
+.ati{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;transition:opacity .15s}
+.ati:last-child{border-bottom:none}.ati:hover{opacity:.8}
+.atin{font-weight:600;font-size:14px}.atis{font-size:12px;color:var(--muted)}.atid{font-family:var(--ff-m);font-size:11px;color:var(--cyan);opacity:.6;margin-top:2px}
+.badge{font-family:var(--ff-m);font-size:10px;padding:3px 9px;border-radius:100px;flex-shrink:0}
+.badge.arrived{background:rgba(0,255,136,.15);color:var(--green);border:1px solid rgba(0,255,136,.3)}
+.badge.pending{background:rgba(255,255,255,.05);color:var(--muted);border:1px solid rgba(255,255,255,.1)}
+.dv{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--muted);font-size:12px;letter-spacing:.1em}
+.dv::before,.dv::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
+.mo{position:fixed;inset:0;background:rgba(4,6,15,.88);backdrop-filter:blur(10px);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center;padding:20px;animation:fi2 .2s ease}
+.moc{background:var(--bg2);border:1px solid var(--border);border-radius:20px 20px 16px 16px;
+  padding:24px;width:100%;max-width:480px;animation:su .3s cubic-bezier(.4,0,.2,1)}
+.mt{font-family:var(--ff-d);font-size:15px;color:var(--cyan);margin-bottom:20px;letter-spacing:.08em}
+.qw{background:#fff;border-radius:12px;padding:16px;display:inline-flex;margin:0 auto 12px}
+.qcenter{text-align:center}
+.qid{font-family:var(--ff-m);font-size:18px;letter-spacing:.15em;color:var(--cyan);margin:10px 0 4px}
+.qmail{font-size:13px;color:var(--muted);margin-bottom:14px}
+.abadge{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);border-radius:10px;padding:8px 16px;font-size:13px;color:var(--green);margin-bottom:14px}
+.hint{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px}
+.hint span{font-family:var(--ff-m);color:var(--cyan)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes ti{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fi2{from{opacity:0}to{opacity:1}}
+@keyframes su{from{transform:translateY(36px);opacity:0}to{transform:translateY(0);opacity:1}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:100px}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="top-bar">
+    <div class="logo">CONF ·26</div>
+    <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+  </div>
+  <div id="app"></div>
+  <nav id="navbar">
+    <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>דשבורד
+    </button>
+    <button class="nav-item" data-page="scanner" onclick="navigate('scanner')">
+      <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>סריקה
+    </button>
+    <button class="nav-item" data-page="attendees" onclick="navigate('attendees')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>משתתפים
+    </button>
+  </nav>
+</div>
+<script>
+const KEY='conf26_v2';
+const uid=()=>Math.random().toString(36).substr(2,8).toUpperCase();
+const fmt=iso=>new Date(iso).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const ini=n=>n?n[0]:'?';
+
+const DEMO=[
+  {id:uid(),name:'שרה כהן',email:'sarah@techcorp.io',company:'TechCorp',role:'CTO',registeredAt:new Date(Date.now()-86400000).toISOString(),arrivedAt:null},
+  {id:uid(),name:'משה לוי',email:'moshe@startup.co',company:'StartupXYZ',role:'CEO',registeredAt:new Date(Date.now()-80000000).toISOString(),arrivedAt:null},
+  {id:uid(),name:'רחל אברהם',email:'rachel@innovate.tech',company:'InnovateTech',role:'Product',registeredAt:new Date(Date.now()-70000000).toISOString(),arrivedAt:null},
+  {id:uid(),name:'דוד מזרחי',email:'david@design.io',company:'Design Studio',role:'Designer',registeredAt:new Date(Date.now()-60000000).toISOString(),arrivedAt:null},
+  {id:uid(),name:'מיכל שפירא',email:'michal@vc.fund',company:'Horizon VC',role:'Investor',registeredAt:new Date(Date.now()-50000000).toISOString(),arrivedAt:null},
+];
+
+let S={attendees:[]};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));S=(d&&d.attendees&&d.attendees.length)?d:{attendees:JSON.parse(JSON.stringify(DEMO))};}catch{S={attendees:JSON.parse(JSON.stringify(DEMO))};}save();}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+
+let page='dashboard',scanner=null,chart=null,cf='all',sc=false;
+
+function navigate(p){
+  if(page==='scanner'&&p!=='scanner')destroyScanner();
+  if(page==='dashboard'&&p!=='dashboard'&&chart){chart.destroy();chart=null;}
+  page=p;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===p));
+  const app=document.getElementById('app');
+  if(p==='dashboard')renderDash(app);
+  else if(p==='scanner')renderScan(app);
+  else if(p==='attendees')renderAtt(app);
+}
+
+// DASHBOARD
+function renderDash(el){
+  const total=S.attendees.length,arrived=S.attendees.filter(a=>a.arrivedAt).length,pct=total?Math.round(arrived/total*100):0;
+  const recent=[...S.attendees].filter(a=>a.arrivedAt).sort((a,b)=>new Date(b.arrivedAt)-new Date(a.arrivedAt)).slice(0,7);
+  el.innerHTML=`
+    <div class="ph"><h1 class="pt">LIVE DASHBOARD</h1>
+      <p class="ps">עדכון בזמן אמת · ${new Date().toLocaleDateString('he-IL')} ${new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</p></div>
+    <div class="stats-grid">
+      <div class="stat-card cyan"><div class="sn">${arrived}</div><div class="sl2">הגיעו</div></div>
+      <div class="stat-card red"><div class="sn">${total-arrived}</div><div class="sl2">טרם הגיעו</div></div>
+      <div class="stat-card purple"><div class="sn">${total}</div><div class="sl2">רשומים</div></div>
+      <div class="stat-card green"><div class="sn">${pct}%</div><div class="sl2">הגעה</div></div>
+    </div>
+    <div class="card">
+      <div class="ph2"><span>התקדמות כניסות</span><span class="ct" style="font-family:var(--ff-m)">${arrived} / ${total}</span></div>
+      <div class="pt2"><div class="pf" id="pbar" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <p class="sl">הגעות לפי שעה</p>
+      <div style="position:relative;height:150px">
+        <canvas id="chart-canvas"></canvas>
+        ${arrived===0?'<p style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px">הגרף יופיע ברגע שיתחילו הגעות</p>':''}
+      </div>
+    </div>
+    <div class="card">
+      <p class="sl">הגעות אחרונות</p>
+      ${recent.length===0?`<div class="empty"><div class="ei">👥</div>לך לסריקה כדי לצ'קד אין</div>`
+      :recent.map(a=>`<div class="ai"><div class="av">${ini(a.name)}</div><div class="ain"><div class="an">${a.name}</div><div class="ac">${a.company}${a.role?' · '+a.role:''}</div></div><div class="at">${fmt(a.arrivedAt)}</div></div>`).join('')}
+    </div>
+    <div class="br">
+      <button class="btn btn-s" onclick="exportCSV()">⬇ ייצוא CSV</button>
+      <button class="btn btn-d" onclick="confirmReset()">איפוס הגעות</button>
+    </div>`;
+  setTimeout(()=>{const b=document.getElementById('pbar');if(b)b.style.width=pct+'%';},80);
+  if(arrived>0)setTimeout(renderChart,100);
+}
+
+function renderChart(){
+  const canvas=document.getElementById('chart-canvas');if(!canvas)return;
+  if(chart){chart.destroy();chart=null;}
+  const bh={};
+  S.attendees.filter(a=>a.arrivedAt).forEach(a=>{const h=String(new Date(a.arrivedAt).getHours()).padStart(2,'0')+':00';bh[h]=(bh[h]||0)+1;});
+  const labels=Object.keys(bh).sort(),data=labels.map(l=>bh[l]);
+  chart=new Chart(canvas,{type:'line',data:{labels,datasets:[{label:'הגעות',data,borderColor:'#00e5ff',backgroundColor:'rgba(0,229,255,.12)',borderWidth:2,fill:true,tension:.4,pointBackgroundColor:'#00e5ff',pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#0d1117',borderColor:'rgba(0,229,255,.2)',borderWidth:1,titleColor:'#00e5ff',bodyColor:'#e2e8f0'}},
+      scales:{x:{ticks:{color:'rgba(255,255,255,.4)',font:{size:11}},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'rgba(255,255,255,.4)',font:{size:11},stepSize:1},grid:{color:'rgba(255,255,255,.04)'},beginAtZero:true}}}});
+}
+
+// SCANNER
+function renderScan(el){
+  el.innerHTML=`
+    <div class="ph"><h1 class="pt">SCAN & CHECK-IN</h1><p class="ps">הצב QR מול המצלמה</p></div>
+    <div id="scan-toast"></div>
+    <div class="sw"><div id="qr-reader"></div></div>
+    <div class="dv">או הזנה ידנית</div>
+    <div class="mr">
+      <input class="fi" id="manual-id" placeholder="הזן ID של משתתף..." style="font-family:var(--ff-m);letter-spacing:.1em;text-transform:uppercase" onkeydown="if(event.key==='Enter')doManual()">
+      <button class="btn btn-p" onclick="doManual()">צ'ק-אין</button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <p style="font-size:12px;color:var(--muted);line-height:1.7">
+        <strong style="color:var(--cyan)">איך זה עובד:</strong> לך לעמוד משתתפים → לחץ על שם → הצג QR למשתתף → סרוק ← כניסה מאושרת תוך שנייה.
+      </p>
+    </div>`;
+  setTimeout(initScanner,200);
+}
+
+function initScanner(){
+  if(scanner)return;
+  if(typeof Html5QrcodeScanner==='undefined'){
+    const s=document.createElement('script');
+    s.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+    s.onload=()=>setTimeout(startScanner,300);
+    document.head.appendChild(s);
+  }else{startScanner();}
+}
+function startScanner(){
+  try{
+    scanner=new Html5QrcodeScanner('qr-reader',{fps:10,qrbox:{width:240,height:240},rememberLastUsedCamera:true},false);
+    scanner.render(onScan,()=>{});
+  }catch(e){
+    const el=document.getElementById('qr-reader');
+    if(el)el.innerHTML='<p style="padding:20px;color:var(--muted);text-align:center;font-size:13px">⚠️ לא ניתן לפתוח מצלמה — השתמש בהזנה ידנית</p>';
+  }
+}
+function destroyScanner(){if(scanner){scanner.clear().catch(()=>{});scanner=null;}}
+function onScan(text){if(sc)return;sc=true;doCheckIn(text.trim().toUpperCase());setTimeout(()=>sc=false,2500);}
+function doManual(){const i=document.getElementById('manual-id');if(!i||!i.value.trim())return;doCheckIn(i.value.trim().toUpperCase());i.value='';}
+function doCheckIn(id){
+  const a=S.attendees.find(x=>x.id===id);
+  if(!a){showToast('err','❌','לא נמצא משתתף','ID: '+id);return;}
+  if(a.arrivedAt){showToast('dup','⚠️',a.name+" כבר צ'קד אין",'הגיע ב-'+fmt(a.arrivedAt));return;}
+  a.arrivedAt=new Date().toISOString();save();
+  showToast('ok','✓','ברוך הבא, '+a.name+' 👋',a.company+(a.role?' · '+a.role:''));
+}
+function showToast(type,icon,title,detail){
+  const el=document.getElementById('scan-toast');if(!el)return;
+  el.innerHTML=`<div class="toast ${type}"><div class="ti">${icon}</div><div><div class="tn">${title}</div><div class="td">${detail}</div></div></div>`;
+  setTimeout(()=>{if(el)el.innerHTML='';},3000);
+}
+
+// ATTENDEES
+function renderAtt(el){
+  const q=(document.getElementById('att-search')||{value:''}).value.toLowerCase();
+  const total=S.attendees.length,arrived=S.attendees.filter(a=>a.arrivedAt).length;
+  const list=S.attendees.filter(a=>{
+    const mf=cf==='all'||(cf==='arrived'?!!a.arrivedAt:!a.arrivedAt);
+    const mq=!q||a.name.toLowerCase().includes(q)||a.email.toLowerCase().includes(q)||a.company.toLowerCase().includes(q)||a.id.includes(q.toUpperCase());
+    return mf&&mq;
+  });
+  el.innerHTML=`
+    <div class="ph"><h1 class="pt">ATTENDEES</h1><p class="ps">${total} רשומים · ${arrived} הגיעו</p></div>
+    <div class="br">
+      <button class="btn btn-p" onclick="showAddModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        הוסף משתתף
+      </button>
+      <button class="btn btn-s" onclick="document.getElementById('csv-in').click()">⬆ ייבוא CSV</button>
+      <input type="file" id="csv-in" accept=".csv" style="display:none" onchange="importCSV(this)">
+    </div>
+    <input class="sb" id="att-search" placeholder="חיפוש שם, מייל, חברה, ID..." value="${q}" oninput="renderAtt(document.getElementById('app'))">
+    <div class="fr">
+      <button class="fb ${cf==='all'?'active':''}" onclick="cf='all';renderAtt(document.getElementById('app'))">הכל (${total})</button>
+      <button class="fb ${cf==='pending'?'active':''}" onclick="cf='pending';renderAtt(document.getElementById('app'))">טרם הגיעו (${total-arrived})</button>
+      <button class="fb ${cf==='arrived'?'active':''}" onclick="cf='arrived';renderAtt(document.getElementById('app'))">הגיעו (${arrived})</button>
+    </div>
+    <div class="card" style="padding:4px 16px">
+      ${list.length===0?`<div class="empty"><div class="ei">🔍</div>לא נמצאו משתתפים</div>`
+      :list.map(a=>`<div class="ati" onclick="showQR('${a.id}')">
+        <div class="av">${ini(a.name)}</div>
+        <div style="flex:1;min-width:0"><div class="atin">${a.name}</div><div class="atis">${a.company}${a.role?' · '+a.role:''}</div><div class="atid">${a.id}</div></div>
+        <span class="badge ${a.arrivedAt?'arrived':'pending'}">${a.arrivedAt?'✓ הגיע':'ממתין'}</span>
+      </div>`).join('')}
+    </div>`;
+}
+
+// QR MODAL
+function showQR(id){
+  const a=S.attendees.find(x=>x.id===id);if(!a)return;
+  const ov=document.createElement('div');ov.className='mo';ov.id='ov';
+  ov.onclick=e=>{if(e.target===ov)closeModal();};
+  ov.innerHTML=`<div class="moc">
+    <div class="mt">QR CODE — ${a.name}</div>
+    <div class="qcenter">
+      <div class="qw"><div id="qr-gen"></div></div>
+      <div class="qid">${a.id}</div>
+      <div class="qmail">${a.email}</div>
+      ${a.arrivedAt?`<div class="abadge">✓ הגיע ב-${fmt(a.arrivedAt)}</div>`:''}
+    </div>
+    <div class="br" style="justify-content:center">
+      <button class="btn btn-p" onclick="printQR('${id}')">🖨 הדפסה</button>
+      <button class="btn btn-d" onclick="delAtt('${id}')">מחק</button>
+      <button class="btn btn-s" onclick="closeModal()">סגור</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  setTimeout(()=>{const w=document.getElementById('qr-gen');if(w)new QRCode(w,{text:a.id,width:200,height:200,colorDark:'#000000',colorLight:'#ffffff'});},100);
+}
+function closeModal(){const el=document.getElementById('ov');if(el)el.remove();}
+function delAtt(id){
+  const a=S.attendees.find(x=>x.id===id);if(!a)return;
+  if(!confirm('למחוק את '+a.name+'?'))return;
+  S.attendees=S.attendees.filter(x=>x.id!==id);save();closeModal();renderAtt(document.getElementById('app'));
+}
+function printQR(id){
+  const a=S.attendees.find(x=>x.id===id);if(!a)return;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>QR</title>
+    <style>body{font-family:Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#fff;padding:30px}
+    h2{font-size:22px;margin:16px 0 4px}p{color:#666;font-size:14px;margin:2px 0}.id{font-family:monospace;font-size:20px;font-weight:bold;margin-top:14px;letter-spacing:.1em}</style></head>
+    <body><div id="q"></div><h2>${a.name}</h2><p>${a.company}${a.role?' · '+a.role:''}</p><p>${a.email}</p><div class="id">${a.id}</div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+    <script>new QRCode(document.getElementById('q'),{text:'${a.id}',width:220,height:220});setTimeout(()=>window.print(),600)<\/script>
+    </body></html>`);
+  w.document.close();
+}
+
+// ADD MODAL
+function showAddModal(){
+  const ov=document.createElement('div');ov.className='mo';ov.id='ov';
+  ov.onclick=e=>{if(e.target===ov)closeModal();};
+  ov.innerHTML=`<div class="moc">
+    <div class="mt">הוספת משתתף</div>
+    <div class="fg"><label class="fl">שם מלא *</label><input class="fi" id="fn" placeholder="ישראל ישראלי"></div>
+    <div class="fg"><label class="fl">מייל</label><input class="fi" id="fe" placeholder="israel@example.com"></div>
+    <div class="fg"><label class="fl">חברה</label><input class="fi" id="fc" placeholder="חברה בע״מ"></div>
+    <div class="fg"><label class="fl">תפקיד</label><input class="fi" id="fr" placeholder="CEO / מפתח / ..." onkeydown="if(event.key==='Enter')submitAdd()"></div>
+    <div class="br"><button class="btn btn-p" onclick="submitAdd()" style="flex:1">הוסף</button><button class="btn btn-s" onclick="closeModal()">ביטול</button></div>
+    <p class="hint">💡 פורמט CSV לייבוא: <span>name,email,company,role</span> (שורה ראשונה = כותרות)</p>
+  </div>`;
+  document.body.appendChild(ov);
+  setTimeout(()=>{const n=document.getElementById('fn');if(n)n.focus();},100);
+}
+function submitAdd(){
+  const name=(document.getElementById('fn')||{}).value||'';
+  if(!name.trim()){alert('שם הוא שדה חובה');return;}
+  S.attendees.push({id:uid(),name:name.trim(),email:(document.getElementById('fe')||{}).value||'',
+    company:(document.getElementById('fc')||{}).value||'',role:(document.getElementById('fr')||{}).value||'',
+    registeredAt:new Date().toISOString(),arrivedAt:null});
+  save();closeModal();renderAtt(document.getElementById('app'));
+}
+
+// CSV
+function importCSV(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const lines=e.target.result.trim().split('\n').slice(1);let cnt=0;
+    lines.forEach(line=>{
+      const [name,email,company,role]=line.split(',').map(s=>s.trim().replace(/"/g,''));
+      if(!name)return;
+      S.attendees.push({id:uid(),name,email:email||'',company:company||'',role:role||'',registeredAt:new Date().toISOString(),arrivedAt:null});cnt++;
+    });
+    save();alert('יובאו '+cnt+' משתתפים!');renderAtt(document.getElementById('app'));
+  };
+  r.readAsText(file);input.value='';
+}
+function exportCSV(){
+  const hdr='שם,מייל,חברה,תפקיד,ID,תאריך רישום,שעת הגעה';
+  const rows=S.attendees.map(a=>`"${a.name}","${a.email}","${a.company}","${a.role}","${a.id}","${a.registeredAt}","${a.arrivedAt||''}"`);
+  const blob=new Blob(['\uFEFF'+[hdr,...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);const l=document.createElement('a');l.href=url;
+  l.download='checkin-'+new Date().toISOString().slice(0,10)+'.csv';l.click();URL.revokeObjectURL(url);
+}
+function confirmReset(){
+  if(!confirm("לאפס את כל ה-check-in?\nהמשתתפים יישמרו — רק ההגעות יימחקו."))return;
+  S.attendees.forEach(a=>a.arrivedAt=null);save();
+  if(chart){chart.destroy();chart=null;}renderDash(document.getElementById('app'));
+}
+
+load();navigate('dashboard');
+</script>
+</body>
+</html>
